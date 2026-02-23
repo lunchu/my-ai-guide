@@ -3,6 +3,48 @@ import { Leaf, Wind, Droplets, Code, Layout, Lightbulb, CheckCircle2, ArrowRight
 
 // --- 資料定義區 ---
 
+const termsDictionary = {
+  '測試驅動開發（TDD）': '【報告洞察】TDD 是防止 AI 產生「驗證錯誤行為」的最有效方式，它將測試轉化為一種強大的提示詞工程（Prompt Engineering）。',
+  '中間環節（Middle Loop）': '【報告洞察】介於個人開發（內圈）與部署營運（外圈）之間的新工作層級。主要負責拆解任務、引導與審查 AI 代理的產出。',
+  '爆炸半徑（Blast Radius）': '【報告洞察】指程式碼出錯時造成的業務影響範圍。報告建議依此進行「風險分級」，以決定哪些模組需要人類深度審查。',
+  '爆炸半徑': '【報告洞察】指程式碼出錯時造成的業務影響範圍。報告建議依此進行「風險分級」，以決定哪些模組需要人類深度審查。',
+  '系統約束（Constraints）': '【報告洞察】利用程式語言特性（如強型別）來限制 AI 產出的邊界，使「錯誤的程式碼無法被表達（unrepresentable）」。',
+  '約束條件': '【報告洞察】利用程式語言特性（如強型別）來限制 AI 產出的邊界，使「錯誤的程式碼無法被表達（unrepresentable）」。',
+  '邊界物件（Boundary objects）': '【報告洞察】能讓不同角色（PM、設計師、開發者）用各自習慣的方式工作，同時維持共識與共享視野的協作工具。',
+  '語意層（Semantic layers）': '【報告洞察】讓 AI 代理能夠真正理解業務領域的基礎架構，例如將設計系統轉化為 AI 可讀取與執行的模型。',
+  '決策表（Decision tables）': '【報告洞察】高度結構化的需求格式。由於傳統 User Story 太模糊，決策表能給予 AI 足夠的精確度來產出正確程式碼。',
+  '狀態機': '【報告洞察】精確定義系統狀態轉換的結構化格式，能取代模糊的文字敘述，給予 AI 明確無歧義的實作目標。'
+};
+
+const ParseContent = ({ text }) => {
+  if (!text) return null;
+  // 將長度長的詞彙排前面，避免部份匹配（例如先配對"爆炸半徑"而遺漏"（Blast Radius）"）
+  const keys = Object.keys(termsDictionary).sort((a, b) => b.length - a.length);
+  const regex = new RegExp(`(${keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g');
+  const parts = text.split(regex);
+
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (termsDictionary[part]) {
+          return (
+            <span key={i} className="relative inline-block group cursor-help text-[#4A554A] border-b border-dashed border-[#8B9A8B] hover:text-[#2d332d] transition-colors">
+              <span className="relative z-10">{part}</span>
+              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-4 bg-white text-sm text-[#4A554A] rounded-xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.12)] border border-[#F0EFEA] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 pointer-events-none text-left font-sans leading-relaxed block">
+                {termsDictionary[part]}
+                {/* 氣泡對話框的小三角形 */}
+                <span className="absolute top-full left-1/2 -translate-x-1/2 -mt-[1px] border-8 border-transparent border-t-white block"></span>
+                <span className="absolute top-full left-1/2 -translate-x-1/2 -mt-[2px] border-8 border-transparent border-t-[#F0EFEA] -z-10 block"></span>
+              </span>
+            </span>
+          );
+        }
+        return <span key={i}>{part}</span>;
+      })}
+    </>
+  );
+};
+
 const rolesData = {
   engineer: {
     id: 'engineer',
@@ -218,9 +260,9 @@ export default function App() {
               <h3 className="text-2xl md:text-3xl font-serif text-[#4A554A] mb-4">
                 {role.greeting}
               </h3>
-              <p className="text-[#6B7280] leading-relaxed mb-12 text-lg">
-                {role.description}
-              </p>
+              <div className="text-[#6B7280] leading-relaxed mb-12 text-lg">
+                <ParseContent text={role.description} />
+              </div>
 
               <div className="grid md:grid-cols-3 gap-8">
                 {role.insights.map((insight, idx) => (
@@ -229,9 +271,9 @@ export default function App() {
                       <CheckCircle2 className="w-5 h-5" />
                     </div>
                     <h4 className="font-medium text-[#333333] text-lg">{insight.title}</h4>
-                    <p className="text-sm text-[#7A7A7A] leading-relaxed">
-                      {insight.content}
-                    </p>
+                    <div className="text-sm text-[#7A7A7A] leading-relaxed">
+                      <ParseContent text={insight.content} />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -264,9 +306,9 @@ export default function App() {
                   <h3 className="text-xl font-medium text-[#4A554A] mb-3 group-hover:text-[#333333] transition-colors">
                     {step.title}
                   </h3>
-                  <p className="text-[#7A7A7A] leading-relaxed text-sm">
-                    {step.description}
-                  </p>
+                  <div className="text-[#7A7A7A] leading-relaxed text-sm relative z-0">
+                    <ParseContent text={step.description} />
+                  </div>
                 </div>
               </div>
             ))}
